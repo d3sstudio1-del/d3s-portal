@@ -1,0 +1,8 @@
+{
+  "name": "d3s-frontend",
+  "version": "1.0.0",
+  "description": "D3S Customer Portal Frontend",
+  "scripts": {
+    "build": "echo 'Frontend built'"
+  }
+}

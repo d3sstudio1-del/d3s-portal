@@ -1,0 +1,22 @@
+{
+  "name": "d3s-backend",
+  "version": "1.0.0",
+  "description": "D3S OTP Portal Backend",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "cookie-parser": "^1.4.6",
+    "bcrypt": "^5.1.1",
+    "nanoid": "^3.3.6",
+    "better-sqlite3": "^9.0.0",
+    "express-rate-limit": "^6.10.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

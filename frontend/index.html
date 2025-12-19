@@ -1,0 +1,502 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Customer Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="bgOverlay"></div>
+  <div id="smsBubbles"></div>
+
+  <!-- AFTER LOGIN SCREEN (CUSTOMER) -->
+  <div id="smsLiveScreen">
+    <div class="topBar">
+      <div class="brand">
+        <span style="text-transform: uppercase; font-size: 34px; font-weight: 900; letter-spacing: 1px;">D3S</span>
+        <div class="liveDot" aria-hidden="true"></div>
+      </div>
+
+      <div class="rightTop">
+        <div class="customerNameBlock">
+          <span class="userIcon">👤</span>
+          <span id="liveCustomerName" class="customerName">customer</span>
+        </div>
+
+        <div class="balancePill" title="Your balance">
+          💰 <span id="liveBalance">0</span> LE
+        </div>
+
+        <button class="otpListBtn" id="otpListBtn" title="My OTP Earnings">
+          <span class="otpListIcon">💳</span>
+        </button>
+
+        <button id="topLogoutBtn" class="topLogoutBtn">Logout</button>
+        <button class="settingsBtn" id="chatBtn" title="Public chat">
+          <span class="settingsIcon">💬</span>
+        </button>
+        <button class="settingsBtn" id="saverBtn" title="Saver">
+          <span class="settingsIcon">💾</span>
+        </button>
+        <button class="settingsBtn" id="settingsBtn" title="Info &amp; settings">
+          <span class="settingsIcon">⚙</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="welcomeFloat">- Get a number • Receive your OTP 🔥 -</div>
+
+    <div class="mainArea">
+      <!-- LEFT: GET NUMBER FLOW -->
+      <div class="smsList">
+        <div class="glowRedText" style="font-size:18px;">Phone Numbers</div>
+        <div class="getButtonsRow">
+          <button id="btnGetNumber" class="primary">Get number</button>
+          <button id="btnActiveNumber" class="ghost">Active number</button>
+        </div>
+
+        <div id="getNumberBox" class="getBox"></div>
+
+        <div class="smsRow"></div>
+        <div class="smsRow"></div>
+        <div class="smsRow"></div>
+        <div class="smsRow"></div>
+        <div class="smsRow"></div>
+        <div class="smsRow"></div>
+
+        <div class="availableServices">
+          <div class="glowRedText" style="font-size:13px;">Active services</div>
+          <div id="servicesOverview"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: CHECK OTP PANEL -->
+      <div class="searchPanel">
+        <div class="glowRedText" style="font-size:16px;">Check OTP</div>
+        <label for="searchNumber">
+          Your active number (one number per session). Press <span class="glowRedText" style="font-size:11px;">Check</span> to see status.
+        </label>
+        <div class="searchRow">
+          <input id="searchNumber" placeholder="No active number yet" readonly />
+          <button id="searchBtn" class="primary searchButton">Check</button>
+        </div>
+
+        <div class="resultsBox" id="searchResults">
+          <div class="resultTitle">No active number.</div>
+          <div class="resultNote">Create a number on the left first.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottomBar">
+      <div class="bottomLeft">Made with love by D3S team 💜</div>
+      <div class="bottomMid">❤ متنساش تصلي علي النبي</div>
+      <div class="bottomRight">
+        <a href="https://t.me/example_channel" target="_blank" rel="noopener">Check Telegram for news</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PANEL -->
+  <div id="settingsPanel">
+    <div class="settingsCard">
+      <div class="settingsHeader">
+        <div class="settingsTitle glowRedText" style="font-size:15px;">Account settings</div>
+        <button class="settingsClose" id="settingsCloseBtn" title="Close">&times;</button>
+      </div>
+
+      <div class="settingsSectionTitle">Info</div>
+      <div class="settingsInfo">
+        • Single-device login: if you log in on another device, this session will be logged out automatically.<br/>
+        • Protect your account by never sharing your password with others.
+      </div>
+
+      <hr class="settingsDivider" />
+
+      <div class="settingsSectionTitle">Change password</div>
+      <div class="settingsInfo">Changing your password will log you out everywhere.</div>
+
+      <div class="grid" style="margin-top:8px;">
+        <input id="settingsCurrentPw" type="password" placeholder="Current password" autocomplete="current-password" />
+        <input id="settingsNewPw" type="password" placeholder="New password (min 8 chars)" autocomplete="new-password" />
+        <button id="settingsChangePwBtn" class="primary">Update password</button>
+        <div id="settingsPwMsg" class=""></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTP LIST PANEL -->
+  <div id="otpListPanel" aria-hidden="true">
+    <div class="otpListCard">
+      <div class="chatHeader">
+        <div class="chatTitle glowRedText">My OTP Earnings</div>
+        <div class="chatHeaderRight">
+          <button class="chatClose" id="otpListCloseBtn" title="Close">&times;</button>
+        </div>
+      </div>
+
+      <div class="otpListBody">
+        <div class="muted">All OTPs you've received and their earnings:</div>
+        
+        <table class="otpListTable" id="otpListTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>OTP Code</th>
+              <th>Phone Number</th>
+              <th>Service</th>
+              <th>Range</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody id="otpListBody"></tbody>
+        </table>
+
+        <div class="otpListTotal" id="otpListTotal">
+          Total Earnings: <span id="otpTotalEarnings">0</span> LE
+        </div>
+
+        <div class="msg muted" id="otpListMsg" style="margin-top:10px;">
+          Note: Earnings are added to your balance immediately when OTP is received.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUBLIC CHAT PANEL -->
+  <div id="chatPanel" aria-hidden="true">
+    <div class="chatCard">
+      <div class="chatHeader">
+        <div class="chatTitle glowRedText">Public Chat</div>
+        <div class="chatHeaderRight">
+          <div id="chatAdminControls" class="chatAdminControls">
+            <button id="chatToggleBtn" class="ghost">Stop chat</button>
+            <button id="chatClearBtn" class="danger">Clear</button>
+          </div>
+          <button class="chatClose" id="chatCloseBtn" title="Close">&times;</button>
+        </div>
+      </div>
+
+      <div class="chatBody" id="chatMessages"></div>
+
+      <div class="chatComposer">
+        <input id="chatImageInput" type="file" accept="image/*" style="display:none;" />
+        <button id="chatImageBtn" class="chatIconBtn" title="Send photo">📷</button>
+        <input id="chatInput" class="chatInput" placeholder="Write a message..." maxlength="800" />
+        <button id="chatSendBtn" class="primary">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVER PANEL -->
+  <div id="saverPanel" aria-hidden="true">
+    <div class="saverCard">
+      <div class="chatHeader">
+        <div class="chatTitle glowRedText">Saver</div>
+        <div class="chatHeaderRight">
+          <button class="chatClose" id="saverCloseBtn" title="Close">&times;</button>
+        </div>
+      </div>
+
+      <div class="saverBody">
+        <div class="muted">Save your lines in this format (one per line):</div>
+        <div class="adminHint"><code>id:cookies:password</code></div>
+
+        <textarea id="saverTextarea" class="saverTextarea" placeholder="id:cookies:password&#10;id:cookies:password"></textarea>
+
+        <div class="saverRow">
+          <button id="saverSaveBtn" class="primary">Save</button>
+          <button id="saverDownloadBtn" class="ghost">Download</button>
+          <button id="saverEmptyBtn" class="danger hidden">Empty</button>
+        </div>
+
+        <div class="saverStat" id="saverStat">Saved lines: 0</div>
+        <div class="msg muted" id="saverMsg" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN / ADMIN PORTAL CARD -->
+  <main class="card" id="portalCard">
+    <div class="loginLogoWrap">
+      <img class="loginLogo" src="./icons/D3S.png" alt="D3S" />
+    </div>
+
+    <div class="top">
+      <h1>Customer Portal</h1>
+      <div class="pill">🔒 Single-device login</div>
+    </div>
+
+    <div class="muted">
+      If you log in on another device, this session will be logged out automatically.
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="grid">
+      <div class="panel">
+        <div class="muted">Login</div>
+        <div class="grid">
+          <input id="u" placeholder="Username" autocomplete="username" />
+          <input id="p" placeholder="Password" type="password" autocomplete="current-password" />
+          <button id="loginBtn" class="primary">Login</button>
+          <div id="loginMsg" class="msg muted"></div>
+          <div id="cooldownMsg" class="msg bad"></div>
+        </div>
+      </div>
+      <div class="footer-note">
+        Tip: Don't share your account. Excessive logins trigger cooldown.
+      </div>
+    </section>
+
+    <!-- ADMIN / DEBUG VIEW -->
+    <section id="appView" class="hidden">
+      <div class="row">
+        <div class="panel" style="flex:1;">
+          <div class="muted">Logged in as</div>
+          <div id="who" class="big"></div>
+          <div id="statusLine" class="msg ok"></div>
+          <div id="kickMsg" class="msg bad"></div>
+        </div>
+
+        <div class="panel" style="min-width:260px;">
+          <div class="muted">Session</div>
+          <div class="grid">
+            <button id="logoutBtn" class="ghost">Logout</button>
+            <button id="adminChatBtn" class="ghost">Chat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav">
+        <div class="tab active" data-tab="dashboardTab">Dashboard</div>
+        <div class="tab" data-tab="adminTab">Admin</div>
+        <div class="tab" data-tab="accountTab">Account</div>
+      </div>
+
+      <hr />
+
+      <section id="dashboardTab" class="panel">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <div class="muted">Dashboard</div>
+            <div class="big">Welcome 📡</div>
+          </div>
+          <div class="row">
+            <button id="loadBtn" class="primary">Load</button>
+            <button id="meBtn" class="ghost">Check Session</button>
+          </div>
+        </div>
+        <pre id="out">{}</pre>
+      </section>
+
+      <!-- ADMIN TAB -->
+      <section id="adminTab" class="panel hidden">
+        <div class="row" style="justify-content:space-between; align-items:flex-start;">
+          <div>
+            <div class="muted">Admin panel</div>
+            <div class="big">Control Center</div>
+            <div class="adminHint">Users (right) • Catalog &amp; OTP API (middle) • Add numbers (left)</div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <button id="adminRefreshAll" class="primary">Refresh all</button>
+          </div>
+        </div>
+
+        <div class="adminGrid">
+          <!-- LEFT: ADD NUMBERS -->
+          <div class="adminCol" id="adminLeftCol">
+            <div class="adminColTitle">
+              <div>
+                <div class="adminMiniTitle">Add numbers</div>
+                <div class="mini">Pick Service → Country → Range</div>
+              </div>
+            </div>
+
+            <div class="grid">
+              <select id="adminNumServiceSelect"></select>
+              <select id="adminNumCountrySelect"></select>
+              <select id="adminNumRangeSelect"></select>
+
+              <textarea id="adminNumList" placeholder="+2217...
++2217...
+(one per line)" style="min-height:140px;"></textarea>
+
+              <div class="row" style="justify-content:space-between; gap:8px;">
+                <input id="adminNumFile" type="file" accept=".txt" />
+                <button id="adminUploadNumbers" class="primary" style="min-width:170px;">Upload</button>
+              </div>
+
+              <div id="adminNumMsg" class="msg muted"></div>
+
+              <hr />
+
+              <div class="adminMiniTitle">Delete</div>
+              <input id="adminDeletePhoneInput" placeholder="Phone to delete (exact)" />
+              <div class="row" style="gap:8px;">
+                <button id="adminDeletePhoneBtn" class="danger">Delete phone</button>
+                <button id="adminDeleteAllForCountryBtn" class="danger">Delete all for country</button>
+              </div>
+
+              <div class="adminHint">
+                Tip: delete-all removes all numbers for the selected Service + Country (all ranges).
+              </div>
+            </div>
+          </div>
+
+          <!-- MIDDLE: SERVICES / COUNTRIES / RANGES + OTP API URL -->
+          <div class="adminCol" id="adminMiddleCol">
+            <div class="adminColTitle">
+              <div>
+                <div class="adminMiniTitle">Catalog &amp; OTP API</div>
+                <div class="mini">No ID typing — pick from lists</div>
+              </div>
+              <button id="adminRefreshCatalog" class="ghost">Refresh</button>
+            </div>
+
+            <div id="adminCatalogOverview" class="adminOverviewCards"></div>
+
+            <hr />
+
+            <details open>
+              <summary>Services</summary>
+
+              <div class="adminMiniTitle">Create service</div>
+              <div class="row">
+                <input id="adminCreateServiceName" placeholder="Service name (e.g. Telegram)" />
+                <input id="adminCreateServiceSort" placeholder="Sort (number)" />
+                <button id="adminCreateServiceBtn" class="primary">Create</button>
+              </div>
+
+              <div class="adminMiniTitle">Manage service</div>
+              <div class="row">
+                <select id="adminServiceSelect"></select>
+                <select id="adminServiceActiveSelect">
+                  <option value="1">Active</option>
+                  <option value="0">Disabled</option>
+                </select>
+                <button id="adminServiceApplyBtn" class="ghost">Apply</button>
+                <button id="adminServiceDeleteBtn" class="danger">Delete</button>
+              </div>
+            </details>
+
+            <details>
+              <summary>Countries</summary>
+
+              <div class="adminMiniTitle">Create country</div>
+              <div class="row">
+                <select id="adminCountryServiceSelect"></select>
+                <input id="adminCreateCountryName" placeholder="Country name" />
+                <input id="adminCreateCountryIso2" placeholder="ISO2 (e.g. SN)" />
+                <button id="adminCreateCountryBtn" class="primary">Create</button>
+              </div>
+
+              <div class="adminMiniTitle">Manage country</div>
+              <div class="row">
+                <select id="adminCountrySelect"></select>
+                <select id="adminCountryActiveSelect">
+                  <option value="1">Active</option>
+                  <option value="0">Disabled</option>
+                </select>
+                <button id="adminCountryApplyBtn" class="ghost">Apply</button>
+                <button id="adminCountryDeleteBtn" class="danger">Delete</button>
+              </div>
+            </details>
+
+            <details open>
+              <summary>Ranges &amp; OTP API</summary>
+
+              <div class="adminMiniTitle">Create range</div>
+              <div class="row">
+                <select id="adminRangeCountrySelect"></select>
+                <input id="adminCreateRangeCode" placeholder="Range code (e.g. MS)" />
+                <input id="adminCreateRangePrice" placeholder="Price (EGP)" />
+                <button id="adminCreateRangeBtn" class="primary">Create</button>
+              </div>
+
+              <div class="adminMiniTitle">Manage range</div>
+              <div class="grid">
+                <select id="adminRangeSelect"></select>
+
+                <div class="row">
+                  <select id="adminRangeActiveSelect">
+                    <option value="1">Active</option>
+                    <option value="0">Disabled</option>
+                  </select>
+                  <button id="adminRangeApplyBtn" class="ghost">Apply</button>
+                  <button id="adminRangeDeleteBtn" class="danger">Delete</button>
+                </div>
+
+                <div class="row">
+                  <input id="adminRangePriceEdit" placeholder="New price (EGP)" />
+                  <button id="adminRangeSetPriceBtn" class="ghost">Set price</button>
+                </div>
+
+                <div class="row">
+                  <input id="adminRangeApiKeyEdit" placeholder="Legacy API key (optional)" />
+                  <button id="adminRangeSetApiKeyBtn" class="ghost">Set API key</button>
+                </div>
+
+                <div class="adminHint">
+                  OTP API URL template example (ends with <code>fnumber=</code> or use <code>{customernumber}</code>):
+                </div>
+                <input id="adminRangeSmsApiUrlEdit" placeholder="http://pscall.net/restapi/smsreport?...&amp;fnumber=" />
+
+                <div class="row">
+                  <button id="adminRangeSetSmsApiBtn" class="primary">Save API for range</button>
+                </div>
+
+                <div id="adminCatalogMsg" class="msg muted"></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- RIGHT: USERS & OTP MANAGEMENT -->
+          <div class="adminCol" id="adminRightCol">
+            <div class="adminColTitle">
+              <div>
+                <div class="adminMiniTitle">Users & OTP Management</div>
+                <div class="mini">Online/Offline • Earnings • Clear OTPs</div>
+              </div>
+              <button id="adminRefreshUsersBtn" class="ghost">Refresh</button>
+            </div>
+
+            <div id="adminUsersList" class="adminList"></div>
+
+            <details id="adminUserOtpDetails" style="display:none;">
+              <summary>View User OTP Earnings</summary>
+              <div id="adminUserOtpContent"></div>
+            </details>
+
+            <div id="adminUsersMsg" class="msg muted" style="margin-top:10px;"></div>
+
+            <hr />
+            <div class="adminHint">
+              • Disabled users cannot login<br/>
+              • Clear OTPs after paying user (sets balance to 0)<br/>
+              • Same OTP from same number cannot be credited twice
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="accountTab" class="panel hidden">
+        <div class="muted">Account</div>
+        <div class="big">Change Password</div>
+        <div class="msg muted">Changing your password logs you out everywhere.</div>
+        <div class="grid" style="margin-top:12px;">
+          <input id="currentPw" type="password" placeholder="Current password" autocomplete="current-password" />
+          <input id="newPw" type="password" placeholder="New password (min 8 chars)" autocomplete="new-password" />
+          <button id="changePwBtn" class="primary">Update password</button>
+          <div id="pwMsg" class="msg muted"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
